@@ -1,0 +1,801 @@
+{
+  "name": "AI Support Ticket Triage (template)",
+  "nodes": [
+    {
+      "id": "5170adce-dcc6-4d0b-bb11-266885951d40",
+      "name": "Support Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        12,
+        -9
+      ],
+      "parameters": {
+        "formTitle": "Support Form"
+      }
+    },
+    {
+      "id": "5d381acb-07a6-41ea-a745-7c46efc82191",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        -9
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "70ecc26f-b5ff-49fe-9a7e-c0cea68feac8",
+      "name": "Validate & Normalize",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        465,
+        -9
+      ],
+      "parameters": {
+        "jsCode": "// TODO: add your code\nreturn $input.all();"
+      }
+    },
+    {
+      "id": "5ef1574f-0bdb-4f3e-b1c9-73c36852ddb5",
+      "name": "Is Input Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        690,
+        -9
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "d73f08cf-dbfd-48b2-ac31-4a82a97fd60c",
+      "name": "Log Invalid Input",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        930,
+        201
+      ],
+      "parameters": {
+        "operation": "append"
+      }
+    },
+    {
+      "id": "42160336-a206-47c0-ae4d-decbcaee6ee4",
+      "name": "Check Duplicate",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        930,
+        -105
+      ],
+      "parameters": {
+        "operation": "read"
+      }
+    },
+    {
+      "id": "193a8651-24ac-461c-a1d5-1411b94062a6",
+      "name": "Is Duplicate?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1143,
+        -105
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "da8e79e9-ee87-4bf1-915a-45efecf6b057",
+      "name": "Log Duplicate",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1383,
+        -252
+      ],
+      "parameters": {
+        "operation": "append"
+      }
+    },
+    {
+      "id": "ce9c2f0c-5d02-4972-b576-587478ce3bd7",
+      "name": "Send Duplicate Notice",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1626,
+        -252
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "0679050b-6a70-4545-92b5-97e6e3c2ff47",
+      "name": "AI Classify Ticket",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1383,
+        39
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions"
+      }
+    },
+    {
+      "id": "1f17684f-35d7-47a3-9af2-43746a9b9b41",
+      "name": "Parse AI Classification",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1626,
+        39
+      ],
+      "parameters": {
+        "jsCode": "// TODO: add your code\nreturn $input.all();"
+      }
+    },
+    {
+      "id": "607a356b-c3b2-4c28-840f-839d61a5d4d2",
+      "name": "Route by Category",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1866,
+        105
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "b2e26e13-62d3-4301-8e21-e1f657d4b564",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "Complaint",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Complaint"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "2fbfbabc-9dc7-4c8e-8cd5-20179f5f8b5c",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "Refund",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Refund"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "37a5c926-c872-47b2-a846-255c763de551",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "Sales",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Sales"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "23370de7-0278-4cb1-a4a6-4cc15ba194fd",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "Technical",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Technical"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "64bf9514-c73e-4633-93da-5fd9ef393731",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "Manual Review",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Manual Review"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "fd7dba6e-37e4-4b15-b8eb-82a72189497f",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "General",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "General"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "bef5ec25-7970-48c6-adf9-526bfc026bea",
+      "name": "Notify Support Lead",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2160,
+        -204
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "9f87828e-0074-4de2-b78f-dba55aafa869",
+      "name": "Notify Refund Team",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2160,
+        -42
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "4714784c-cba5-480b-ad49-632801f4eb83",
+      "name": "Notify Sales Team",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2160,
+        120
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "fc4ec93b-ed62-4031-a5cd-3424396df0bc",
+      "name": "Notify Tech Team",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2160,
+        267
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "24bcd8c0-7360-4840-b874-cc6ec2fe91df",
+      "name": "Manual Review Alert",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2160,
+        396
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "9fb70af8-c147-4506-b18f-eda91c098892",
+      "name": "General - No Team Alert",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2172,
+        588
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "bc04e411-cd99-4465-8ff1-6aa54761c33e",
+      "name": "Is Urgent?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2643,
+        105
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "e229affa-d4eb-4ff4-ae02-ab50346ddd8c",
+      "name": "Urgent Alert (Telegram)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2868,
+        -24
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "fd8c74dd-d669-4f41-abc6-3b2bfb859a3a",
+      "name": "Generate AI Reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3126,
+        120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions"
+      }
+    },
+    {
+      "id": "a94fc491-8989-44be-8f02-78d11ffd65c2",
+      "name": "Prepare Final Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3366,
+        105
+      ],
+      "parameters": {
+        "jsCode": "// TODO: add your code\nreturn $input.all();"
+      }
+    },
+    {
+      "id": "f094d611-6997-48b8-adcf-a3e3105417f2",
+      "name": "Send Reply to Customer",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3609,
+        105
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "6320823d-3562-498e-afc8-25d482b60564",
+      "name": "Save Ticket",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3852,
+        105
+      ],
+      "parameters": {
+        "operation": "append"
+      }
+    },
+    {
+      "id": "bf02d1b6-8f78-4383-b880-8ea0cc02c213",
+      "name": "Log Success",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4095,
+        105
+      ],
+      "parameters": {
+        "operation": "append"
+      }
+    },
+    {
+      "id": "6be88346-1dac-4cb9-ae67-c839fba36790",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        1239,
+        555
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "aa9f1a36-b365-4195-a8ee-cca334e1d9ed",
+      "name": "Send a message",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1482,
+        378
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "9c46515a-daa3-423f-9bfb-fcf4d0f63564",
+      "name": "Log Failure",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1512,
+        636
+      ],
+      "parameters": {
+        "operation": "append"
+      }
+    }
+  ],
+  "connections": {
+    "Support Form": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Validate & Normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate & Normalize": {
+      "main": [
+        [
+          {
+            "node": "Is Input Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Input Valid?": {
+      "main": [
+        [
+          {
+            "node": "Check Duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Invalid Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Duplicate": {
+      "main": [
+        [
+          {
+            "node": "Is Duplicate?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Duplicate?": {
+      "main": [
+        [
+          {
+            "node": "Log Duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Classify Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Duplicate": {
+      "main": [
+        [
+          {
+            "node": "Send Duplicate Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Classify Ticket": {
+      "main": [
+        [
+          {
+            "node": "Parse AI Classification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI Classification": {
+      "main": [
+        [
+          {
+            "node": "Route by Category",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Category": {
+      "main": [
+        [
+          {
+            "node": "Notify Support Lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify Refund Team",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify Sales Team",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify Tech Team",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Manual Review Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "General - No Team Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify Support Lead": {
+      "main": [
+        [
+          {
+            "node": "Is Urgent?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify Refund Team": {
+      "main": [
+        [
+          {
+            "node": "Is Urgent?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify Sales Team": {
+      "main": [
+        [
+          {
+            "node": "Is Urgent?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify Tech Team": {
+      "main": [
+        [
+          {
+            "node": "Is Urgent?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Review Alert": {
+      "main": [
+        [
+          {
+            "node": "Is Urgent?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "General - No Team Alert": {
+      "main": [
+        [
+          {
+            "node": "Is Urgent?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Urgent?": {
+      "main": [
+        [
+          {
+            "node": "Urgent Alert (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Generate AI Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Urgent Alert (Telegram)": {
+      "main": [
+        [
+          {
+            "node": "Generate AI Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate AI Reply": {
+      "main": [
+        [
+          {
+            "node": "Prepare Final Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Final Reply": {
+      "main": [
+        [
+          {
+            "node": "Send Reply to Customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Reply to Customer": {
+      "main": [
+        [
+          {
+            "node": "Save Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Ticket": {
+      "main": [
+        [
+          {
+            "node": "Log Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
